@@ -52,3 +52,14 @@ CREATE TRIGGER events_updated_at BEFORE UPDATE ON events
     FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 CREATE TRIGGER bookings_updated_at BEFORE UPDATE ON bookings
     FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+
+
+CREATE FUNCTION set_initial_seats() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    NEW.available_seats := COALESCE(NEW.available_seats, NEW.total_seats);
+    RETURN NEW;
+END $$;
+
+CREATE TRIGGER events_initial_seats BEFORE INSERT ON events
+    FOR EACH ROW EXECUTE FUNCTION set_initial_seats();
