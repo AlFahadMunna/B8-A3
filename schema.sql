@@ -63,3 +63,27 @@ END $$;
 
 CREATE TRIGGER events_initial_seats BEFORE INSERT ON events
     FOR EACH ROW EXECUTE FUNCTION set_initial_seats();
+
+    CREATE FUNCTION book_tickets(p_event INTEGER, p_user INTEGER, p_tickets INTEGER)
+RETURNS INTEGER LANGUAGE plpgsql AS $$
+DECLARE
+    v_price  NUMERIC(10,2);
+    v_new_id INTEGER;
+BEGIN
+    UPDATE events
+    SET available_seats = available_seats - p_tickets
+    WHERE id = p_event
+      AND available_seats >= p_tickets
+      AND organizer_id <> p_user
+    RETURNING price INTO v_price;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Booking rejected: no such event, not enough seats, or own event';
+    END IF;
+
+    INSERT INTO bookings (event_id, attendee_id, tickets_booked, total_price)
+    VALUES (p_event, p_user, p_tickets, p_tickets * v_price)
+    RETURNING id INTO v_new_id;
+
+    RETURN v_new_id;
+END $$;
