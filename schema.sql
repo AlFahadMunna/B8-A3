@@ -87,3 +87,21 @@ BEGIN
 
     RETURN v_new_id;
 END $$;
+
+
+CREATE FUNCTION handle_status_change() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    IF OLD.status = 'cancelled' THEN
+        RAISE EXCEPTION 'A cancelled booking cannot be confirmed again';
+    END IF;
+
+    UPDATE events
+    SET available_seats = available_seats + OLD.tickets_booked
+    WHERE id = OLD.event_id;
+
+    RETURN NEW;
+END $$;
+
+CREATE TRIGGER bookings_status_change BEFORE UPDATE OF status ON bookings
+    FOR EACH ROW WHEN (OLD.status <> NEW.status)
+    EXECUTE FUNCTION handle_status_change();
