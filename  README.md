@@ -36,3 +36,7 @@ Attendance is **many-to-many**: a user can attend many events and an event can h
 - `CHECK` constraints limit roles, statuses, prices, capacity, ticket counts and available seats.
 - `book_tickets` rejects a booking if seats are too few or the user organizes the event.
 - Cancelling a booking restores its seats, keeps the record, and cannot be undone.
+
+## ERD
+
+[EventHive ERD](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&viewer-ui=modern&highlight=0000ff&edit=_blank&layers=1&nav=1&title=eventhive-erd.drawio&dark=auto#Uhttps%3A%2F%2Fdrive.google.com%2Fuc%3Fid%3D17EB_OfUfOEpsTrLypOYzpCI3d1BKMrat%26export%3Ddownload)
